@@ -1,6 +1,6 @@
 FROM oven/bun:1-alpine AS builder
 
-RUN apk add --no-cache libc6-compat vips-dev
+RUN apk add --no-cache libc6-compat p7zip
 
 WORKDIR /app
 
@@ -12,7 +12,7 @@ RUN bun run build
 
 FROM oven/bun:1-alpine AS runner
 
-RUN apk add --no-cache libc6-compat vips-dev
+RUN apk add --no-cache libc6-compat p7zip
 
 WORKDIR /app
 
