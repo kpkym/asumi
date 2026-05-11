@@ -1,12 +1,18 @@
-export interface ImageInfo {
-  path: string;
-  width: number;
-  height: number;
+export type ContainerEntry = {
+  kind: "folder" | "archive";
   name: string;
-}
+  slug: string[];
+  coverImage: string;
+  count: number;
+};
 
-export interface ImagesResponse {
-  images: ImageInfo[];
-  total: number;
-  hasMore: boolean;
-}
+export type ContainerImage = {
+  url: string;
+  name: string;
+};
+
+export type Container = {
+  slug: string[];
+  entries: ContainerEntry[];
+  images: ContainerImage[];
+};
