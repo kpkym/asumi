@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useRef } from "react";
 import type { ContainerImage } from "@/types";
 
 interface LightboxProps {
@@ -17,6 +17,7 @@ export default function Lightbox({
   onNavigate,
 }: LightboxProps) {
   const currentImage = images[currentIndex];
+  const touchStart = useRef({ x: 0, y: 0 });
 
   const handlePrev = useCallback(() => {
     if (currentIndex > 0) onNavigate(currentIndex - 1);
@@ -40,6 +41,49 @@ export default function Lightbox({
     };
   }, [onClose, handlePrev, handleNext]);
 
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, []);
+
+  const handleTouchEnd = useCallback(
+    (e: React.TouchEvent) => {
+      const deltaX = e.changedTouches[0].clientX - touchStart.current.x;
+      const deltaY = e.changedTouches[0].clientY - touchStart.current.y;
+      const threshold = 50;
+
+      // 优先判断垂直滑动（关闭）
+      if (Math.abs(deltaY) > Math.abs(deltaX) && deltaY > threshold) {
+        onClose();
+        return;
+      }
+
+      // 水平滑动（切换图片）
+      if (Math.abs(deltaX) > threshold) {
+        if (deltaX < 0) {
+          handleNext();
+        } else {
+          handlePrev();
+        }
+      }
+    },
+    [handleNext, handlePrev, onClose],
+  );
+
+  const handleImageClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      e.stopPropagation();
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const width = rect.width;
+      if (x < width / 3) {
+        handlePrev();
+      } else if (x > (width * 2) / 3) {
+        handleNext();
+      }
+    },
+    [handlePrev, handleNext],
+  );
+
   if (!currentImage) return null;
 
   return (
@@ -58,7 +102,7 @@ export default function Lightbox({
 
       {currentIndex > 0 && (
         <button
-          className="absolute left-4 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/20 p-3 text-white transition-colors hover:bg-white/30"
+          className="absolute left-4 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-white/20 p-3 text-white transition-colors hover:bg-white/30 md:block"
           onClick={(e) => {
             e.stopPropagation();
             handlePrev();
@@ -72,7 +116,7 @@ export default function Lightbox({
 
       {currentIndex < images.length - 1 && (
         <button
-          className="absolute right-4 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/20 p-3 text-white transition-colors hover:bg-white/30"
+          className="absolute right-4 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-white/20 p-3 text-white transition-colors hover:bg-white/30 md:block"
           onClick={(e) => {
             e.stopPropagation();
             handleNext();
@@ -85,13 +129,15 @@ export default function Lightbox({
       )}
 
       <div
-        className="max-h-[90vh] max-w-[90vw]"
-        onClick={(e) => e.stopPropagation()}
+        className="h-screen w-screen md:max-h-[90vh] md:max-w-[90vw]"
+        onClick={handleImageClick}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
       >
         <img
           src={currentImage.url}
           alt={currentImage.name}
-          className="max-h-[90vh] max-w-[90vw] object-contain"
+          className="h-full w-full object-cover md:max-h-[90vh] md:max-w-[90vw] md:object-contain"
         />
       </div>
 
