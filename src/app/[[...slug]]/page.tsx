@@ -19,7 +19,8 @@ const BREAKPOINTS = {
 
 export default function ContainerPage() {
   const params = useParams();
-  const slug = (params.slug as string[] | undefined) ?? [];
+  const rawSlug = (params.slug as string[] | undefined) ?? [];
+  const slug = rawSlug.map(decodeURIComponent);
   const slugQuery = slug.map(encodeURIComponent).join("/");
 
   const [data, setData] = useState<Container | null>(null);

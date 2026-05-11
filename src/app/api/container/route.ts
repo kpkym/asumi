@@ -4,7 +4,8 @@ import { getContainer } from "@/lib/container";
 export async function GET(request: NextRequest) {
   try {
     const slugParam = request.nextUrl.searchParams.get("slug") ?? "";
-    const slug = slugParam === "" ? [] : slugParam.split("/").filter(Boolean);
+    const decoded = decodeURIComponent(slugParam);
+    const slug = decoded === "" ? [] : decoded.split("/").filter(Boolean);
     const container = await getContainer(slug);
     return NextResponse.json(container);
   } catch (error) {
