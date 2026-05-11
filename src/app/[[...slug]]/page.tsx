@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useParams } from "next/navigation";
 import Masonry from "react-masonry-css";
 import Breadcrumb from "@/components/Breadcrumb";
@@ -24,29 +24,29 @@ export default function ContainerPage() {
   const slugQuery = slug.map(encodeURIComponent).join("/");
 
   const [data, setData] = useState<Container | null>(null);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
   const [lightboxIndex, setLightboxIndex] = useState(-1);
 
   useEffect(() => {
-    setLoading(true);
-    setError(null);
-    fetch(`/api/container?slug=${slugQuery}`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<Container>;
-      })
-      .then((d) => {
-        setData(d);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err.message);
-        setLoading(false);
-      });
+    startTransition(() => {
+      fetch(`/api/container?slug=${slugQuery}`)
+        .then(async (res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json() as Promise<Container>;
+        })
+        .then((d) => {
+          setData(d);
+          setError(null);
+        })
+        .catch((err) => {
+          setError(err.message);
+          setData(null);
+        });
+    });
   }, [slugQuery]);
 
-  if (loading) {
+  if (isPending && !data) {
     return (
       <main className="flex min-h-screen items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-gray-600" />
