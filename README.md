@@ -2,6 +2,13 @@
 
 Pinterest-style masonry image browser, organized by folder.
 
+## Supported sources
+
+- Folders of images (recursive)
+- `.7z` and `.zip` archives — listed lazily, individual images extracted on demand via `p7zip`
+
+Archives nested more than one level deep are supported. Same-name folder + archive pairs are shown as two distinct collections.
+
 ## Docker Usage
 
 ### Build Image
