@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useCallback } from "react";
-import type { ImageInfo } from "@/types";
+import type { ContainerImage } from "@/types";
 
 interface LightboxProps {
-  images: ImageInfo[];
+  images: ContainerImage[];
   currentIndex: number;
   onClose: () => void;
   onNavigate: (index: number) => void;
@@ -19,15 +19,11 @@ export default function Lightbox({
   const currentImage = images[currentIndex];
 
   const handlePrev = useCallback(() => {
-    if (currentIndex > 0) {
-      onNavigate(currentIndex - 1);
-    }
+    if (currentIndex > 0) onNavigate(currentIndex - 1);
   }, [currentIndex, onNavigate]);
 
   const handleNext = useCallback(() => {
-    if (currentIndex < images.length - 1) {
-      onNavigate(currentIndex + 1);
-    }
+    if (currentIndex < images.length - 1) onNavigate(currentIndex + 1);
   }, [currentIndex, images.length, onNavigate]);
 
   useEffect(() => {
@@ -36,10 +32,8 @@ export default function Lightbox({
       if (e.key === "ArrowLeft") handlePrev();
       if (e.key === "ArrowRight") handleNext();
     }
-
     document.addEventListener("keydown", handleKeyDown);
     document.body.style.overflow = "hidden";
-
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "";
@@ -95,7 +89,7 @@ export default function Lightbox({
         onClick={(e) => e.stopPropagation()}
       >
         <img
-          src={currentImage.path}
+          src={currentImage.url}
           alt={currentImage.name}
           className="max-h-[90vh] max-w-[90vw] object-contain"
         />
